@@ -1,19 +1,7 @@
 const express = require('express');
 const User = require('../models/User');
 const router = express.Router();
-const jwt = require('jsonwebtoken');
-
-// Middleware to verify token
-const verifyToken = (req, res, next) => {
-    const token = req.headers['authorization'];
-    if (!token) return res.status(403).json({ error: 'No token provided' });
-
-    jwt.verify(token.split(' ')[1], process.env.JWT_SECRET, (err, decoded) => {
-        if (err) return res.status(500).json({ error: 'Failed to authenticate token' });
-        req.userId = decoded.id;
-        next();
-    });
-};
+const verifyToken = require('../middleware/verify');
 
 router.use(verifyToken);
 
@@ -21,7 +9,7 @@ router.use(verifyToken);
 router.get('/profile', async (req, res) => {
     try {
         const user = await User.findByPk(req.userId, {
-            attributes: ['id', 'username', 'email', 'name', 'dob']
+            attributes: ['id', 'email', 'name', 'dob']
         });
         if (!user) return res.status(404).json({ error: 'User not found' });
         res.json(user);
@@ -42,7 +30,7 @@ router.put('/profile', async (req, res) => {
         if (dob) user.dob = dob;
 
         await user.save();
-        res.json({ message: 'Profile updated', user: { id: user.id, username: user.username, email: user.email, name: user.name, dob: user.dob } });
+        res.json({ message: 'Profile updated', user: { id: user.id, email: user.email, name: user.name, dob: user.dob } });
     } catch (error) {
         if (error.name === 'SequelizeUniqueConstraintError') {
             return res.status(400).json({ error: 'Email already in use' });

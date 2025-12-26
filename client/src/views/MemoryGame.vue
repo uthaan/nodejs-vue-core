@@ -1,49 +1,80 @@
 <template>
-  <div class="game-container">
-    <header class="game-header">
-      <div class="header-left">
-        <button @click="$router.push('/')" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Dashboard</button>
+  <div class="max-w-5xl mx-auto p-4 sm:p-6 min-h-screen">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+      <div class="flex-1 w-full sm:w-auto">
+        <button 
+          @click="$router.push('/')" 
+          class="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors text-sm font-medium"
+        >
+          <i class="fa-solid fa-arrow-left"></i> Dashboard
+        </button>
       </div>
-      <h1>Memory Game</h1>
-      <div class="header-right">
-        <div class="timer" v-if="isPlaying || isGameOver">
+      
+      <h1 class="text-2xl font-bold text-gray-800 order-first sm:order-none">Memory Game</h1>
+      
+      <div class="flex-1 flex justify-end w-full sm:w-auto">
+        <div v-if="isPlaying || isGameOver" class="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-full font-mono font-bold border border-indigo-100">
            <i class="fa-solid fa-stopwatch"></i> {{ formattedTime }}
         </div>
       </div>
     </header>
 
     <!-- Config Screen -->
-    <div v-if="!isPlaying && !isGameOver" class="config-panel">
-      <h2>New Game</h2>
-      <div class="form-group">
-        <label>Number of Tiles: {{ tileCount }} ({{ tileCount / 2 }} pairs)</label>
-        <input 
+    <div v-if="!isPlaying && !isGameOver" class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-xl border border-gray-100 text-center">
+      <h2 class="text-xl font-bold text-gray-800 mb-6">New Game</h2>
+      <div class="mb-8">
+        <label class="block text-gray-600 mb-4 font-medium">
+          Number of Tiles: <span class="text-blue-600">{{ tileCount }}</span> 
+          <span class="text-sm text-gray-400">({{ tileCount / 2 }} pairs)</span>
+        </label>
+        <select v-model="tileCount" class="w-full p-2 border border-gray-200 rounded-lg mb-4">
+          <option v-for="count in [16,20,24,28,32,36,40,44,48,52,56,60,64]" :key="count" :value="count">
+            {{ count }}
+          </option>
+        </select>
+        <!-- <input 
           type="range" 
           v-model.number="tileCount" 
           min="16" 
           max="64" 
           step="2"
-          class="slider"
-        />
+          class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+        /> -->
       </div>
-      <button @click="startGame" class="start-btn">Start Game</button>
+      <button 
+        @click="startGame" 
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95"
+      >
+        Start Game
+      </button>
     </div>
 
     <!-- Game Board -->
-    <div v-if="isPlaying || isGameOver" class="game-board-wrapper">
-      <div class="game-board" :style="gridStyle">
+    <div v-if="isPlaying || isGameOver" class="flex justify-center mb-12">
+      <div 
+        class="grid gap-2 sm:gap-4 w-full max-w-4xl" 
+        :style="gridStyle"
+      >
         <div 
           v-for="(card, index) in cards" 
           :key="card.id" 
-          class="card" 
-          :class="{ flipped: card.flipped || card.matched }"
+          class="aspect-square cursor-pointer [perspective:1000px]" 
           @click="handleCardClick(index)"
         >
-          <div class="card-inner">
-            <div class="card-front">
+          <div 
+            class="relative w-full h-full transition-transform duration-500 [transform-style:preserve-3d]"
+            :class="{ '[transform:rotateY(180deg)]': card.flipped || card.matched }"
+          >
+            <!-- Card Front (Hidden) -->
+            <div class="absolute inset-0 bg-white border-2 border-gray-200 rounded-lg sm:rounded-xl flex items-center justify-center text-gray-300 text-xl sm:text-2xl [backface-visibility:hidden] shadow-sm">
               <i class="fa-solid fa-question"></i>
             </div>
-            <div class="card-back" :style="{ backgroundColor: card.color }">
+            <!-- Card Back (Shown) -->
+            <div 
+              class="absolute inset-0 rounded-lg sm:rounded-xl flex items-center justify-center text-white text-xl sm:text-2xl [backface-visibility:hidden] [transform:rotateY(180deg)] shadow-md"
+              :style="{ backgroundColor: card.color }"
+            >
               <i :class="card.icon"></i>
             </div>
           </div>
@@ -51,25 +82,44 @@
       </div>
     </div>
 
-    <!-- Game Over / Leaderboard -->
-    <div v-if="isGameOver" class="game-over-modal">
-        <div class="modal-content">
-            <h2>🎉 Game Over!</h2>
-            <p>Time: {{ formattedTime }}</p>
-            <button @click="resetGame" class="reset-btn">Play Again</button>
+    <!-- Game Over Modal -->
+    <div v-if="isGameOver" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl">
+            <h2 class="text-3xl font-black text-gray-800 mb-2">🎉 Game Over!</h2>
+            <p class="text-gray-600 mb-8 text-lg">Completed in <span class="font-bold text-blue-600">{{ formattedTime }}</span></p>
+            <button 
+              @click="resetGame" 
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-colors shadow-lg shadow-blue-100"
+            >
+              Play Again
+            </button>
         </div>
     </div>
 
-    <div class="leaderboard-section">
-        <h3>Top 10 Scores ({{ tileCount }} tiles)</h3>
-        <div class="leaderboard-list">
-            <div v-for="(score, idx) in leaderboard" :key="score.id" class="leaderboard-item">
-                <span class="rank">#{{ idx + 1 }}</span>
-                <span class="user">{{ score.User?.username || score.email }}</span>
-                <span class="time">{{ formatTime(score.timeInSeconds) }}</span>
-                <span class="date">{{ new Date(score.completedAt).toLocaleDateString() }}</span>
+    <!-- Leaderboard Section -->
+    <div class="mt-8 bg-gray-50 rounded-2xl p-6 border border-gray-100">
+        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-trophy text-yellow-500"></i>
+          Top 10 Scores ({{ tileCount }} tiles)
+        </h3>
+        <div class="space-y-2">
+            <div 
+              v-for="(score, idx) in leaderboard" 
+              :key="score.id" 
+              class="flex items-center justify-between p-3 bg-white rounded-xl border border-gray-100 shadow-sm"
+            >
+                <div class="flex items-center gap-3">
+                  <span class="w-6 text-sm font-bold text-gray-400">#{{ idx + 1 }}</span>
+                  <span class="font-medium text-gray-700">{{ score.email }}</span>
+                </div>
+                <div class="flex items-center gap-4 text-sm">
+                  <span class="font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded">{{ formatTime(score.timeInSeconds) }}</span>
+                  <span class="text-gray-400 hidden sm:inline">{{ new Date(score.completedAt).toLocaleDateString() }}</span>
+                </div>
             </div>
-            <div v-if="leaderboard.length === 0" class="no-scores">No scores yet. Be the first!</div>
+            <div v-if="leaderboard.length === 0" class="text-center py-8 text-gray-400 italic bg-white rounded-xl border border-dashed border-gray-200">
+              No scores yet. Be the first!
+            </div>
         </div>
     </div>
   </div>
@@ -233,158 +283,3 @@ const resetGame = () => {
 
 onMounted(fetchLeaderboard);
 </script>
-
-<style scoped>
-.game-container {
-    max-width: 800px;
-    margin: 2rem auto;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-}
-
-.game-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.back-btn {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-light);
-}
-.back-btn:hover {
-    background: var(--bg);
-}
-
-.timer {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: var(--primary);
-}
-
-/* Config Config */
-.config-panel {
-    text-align: center;
-    background: var(--surface);
-    padding: 2rem;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-}
-
-.slider {
-    width: 100%;
-    max-width: 300px;
-    margin: 1rem 0;
-}
-
-.start-btn {
-    padding: 0.75rem 2rem;
-    font-size: 1.25rem;
-}
-
-/* Board */
-.game-board {
-    display: grid;
-    gap: 1rem;
-    justify-content: center;
-    perspective: 1000px;
-}
-
-.card {
-    aspect-ratio: 1;
-    background-color: transparent;
-    cursor: pointer;
-    perspective: 1000px;
-}
-
-.card-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    text-align: center;
-    transition: transform 0.6s;
-    transform-style: preserve-3d;
-    box-shadow: var(--shadow);
-    border-radius: var(--radius);
-}
-
-.card.flipped .card-inner {
-    transform: rotateY(180deg);
-}
-
-.card-front, .card-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    border-radius: var(--radius);
-}
-
-.card-front {
-    background-color: var(--surface);
-    color: var(--text-light);
-    border: 1px solid var(--border);
-}
-
-.card-back {
-    /* Background color set inline */
-    color: #1f2937; /* Always dark for contrast with pastel */
-    transform: rotateY(180deg);
-}
-
-.card-back i {
-    font-size: 6rem; /* Target ~96px */
-    max-width: 80%;
-    max-height: 80%;
-    /* Ensure it scales down if tile is small */
-    font-size: clamp(2rem, 10cqw, 6rem); 
-}
-
-/* Leaderboard */
-.leaderboard-section {
-    background: var(--surface);
-    padding: 1.5rem;
-    border-radius: var(--radius);
-}
-
-.leaderboard-list {
-    margin-top: 1rem;
-}
-
-.leaderboard-item {
-    display: flex;
-    justify-content: space-between;
-    padding: 0.5rem;
-    border-bottom: 1px solid var(--border);
-}
-
-.rank { width: 30px; font-weight: bold; }
-.user { flex: 1; margin-left: 1rem; }
-.time { font-family: monospace; }
-.date { font-size: 0.8rem; color: var(--text-light); margin-left: 1rem; }
-
-/* Modal */
-.game-over-modal {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-}
-
-.modal-content {
-    background: var(--surface);
-    padding: 3rem;
-    border-radius: var(--radius);
-    text-align: center;
-}
-</style>

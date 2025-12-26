@@ -8,15 +8,10 @@ const User = sequelize.define('User', {
         autoIncrement: true,
         primaryKey: true
     },
-    username: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        unique: true
-    },
     email: {
         type: DataTypes.STRING,
         unique: true,
-        allowNull: true // Optional for now to support existing users without migration issues immediately
+        allowNull: false
     },
     name: {
         type: DataTypes.STRING,

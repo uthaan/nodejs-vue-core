@@ -1,37 +1,56 @@
 <template>
-  <div class="dashboard-container">
-    <header class="profile-header">
-      <h1>User Profile</h1>
-      <button @click="$router.push('/')" class="back-btn">Back to Dashboard</button>
+  <div class="max-w-2xl mx-auto p-6">
+    <header class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+      <h1 class="text-2xl font-bold text-gray-800">User Profile</h1>
     </header>
 
-    <div class="profile-form-container">
-      <div v-if="message" class="message" :class="{ error: isError }">
+    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+      <div 
+        v-if="message" 
+        class="p-4 mb-6 rounded-lg text-center text-sm font-medium transition-all"
+        :class="isError ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'"
+      >
         {{ message }}
       </div>
 
-      <form @submit.prevent="updateProfile" class="profile-form">
-        <div class="form-group">
-          <label for="username">Username</label>
-          <input id="username" v-model="form.username" type="text" disabled class="disabled-input" />
+      <form @submit.prevent="updateProfile" class="space-y-5">
+        <div class="flex flex-col gap-1.5">
+          <label for="email" class="text-sm font-semibold text-gray-700">Email</label>
+          <input 
+            id="email" 
+            v-model="form.email" 
+            type="email" 
+            disabled 
+            class="w-full px-4 py-2 bg-gray-100 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed outline-none" 
+          />
         </div>
 
-        <div class="form-group">
-          <label for="name">Full Name</label>
-          <input id="name" v-model="form.name" type="text" placeholder="Enter your name" />
+        <div class="flex flex-col gap-1.5">
+          <label for="name" class="text-sm font-semibold text-gray-700">Full Name</label>
+          <input 
+            id="name" 
+            v-model="form.name" 
+            type="text" 
+            placeholder="Enter your name" 
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+          />
         </div>
 
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input id="email" v-model="form.email" type="email" placeholder="Enter your email" />
+        <div class="flex flex-col gap-1.5">
+          <label for="dob" class="text-sm font-semibold text-gray-700">Date of Birth</label>
+          <input 
+            id="dob" 
+            v-model="form.dob" 
+            type="date" 
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+          />
         </div>
 
-        <div class="form-group">
-          <label for="dob">Date of Birth</label>
-          <input id="dob" v-model="form.dob" type="date" />
-        </div>
-
-        <button type="submit" :disabled="loading" class="save-btn">
+        <button 
+          type="submit" 
+          :disabled="loading" 
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-colors disabled:bg-blue-300 disabled:cursor-not-allowed mt-2"
+        >
           {{ loading ? 'Saving...' : 'Save Changes' }}
         </button>
       </form>
@@ -44,7 +63,6 @@ import { ref, onMounted } from 'vue';
 import api from '../api';
 
 const form = ref({
-  username: '',
   name: '',
   email: '',
   dob: ''
@@ -85,66 +103,3 @@ const updateProfile = async () => {
 
 onMounted(fetchProfile);
 </script>
-
-<style scoped>
-.profile-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
-}
-
-.profile-header h1 {
-  margin: 0;
-  text-align: left;
-}
-
-.back-btn {
-  background: transparent;
-  color: var(--text-light);
-  border: 1px solid var(--border);
-}
-
-.back-btn:hover {
-  background: var(--bg);
-  color: var(--text);
-}
-
-.form-group {
-  margin-bottom: 1.5rem;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: var(--text);
-}
-
-.disabled-input {
-  background: var(--bg);
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.save-btn {
-  width: 100%;
-  padding: 0.75rem;
-  font-size: 1rem;
-}
-
-.message {
-  padding: 1rem;
-  border-radius: var(--radius);
-  margin-bottom: 1.5rem;
-  background: rgba(16, 185, 129, 0.1);
-  color: var(--success);
-  border: 1px solid var(--success);
-}
-
-.message.error {
-  background: rgba(239, 68, 68, 0.1);
-  color: var(--danger);
-  border-color: var(--danger);
-}
-</style>

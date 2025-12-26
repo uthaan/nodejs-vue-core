@@ -1,16 +1,42 @@
 <template>
-  <div class="auth-container">
-    <h1>Register</h1>
-    <form @submit.prevent="handleRegister">
-      <input v-model="username" type="text" placeholder="Username" required />
-      <input v-model="password" type="password" placeholder="Password" required />
-      <button type="submit" :disabled="loading">
+  <div class="max-w-md mx-auto mt-10 p-6 bg-white rounded-xl shadow-md border border-gray-100">
+    <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">Register</h1>
+    
+    <form @submit.prevent="handleRegister" class="flex flex-col gap-4">
+      <input 
+        v-model="email" 
+        type="text" 
+        placeholder="Email" 
+        required 
+        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+      />
+      
+      <input 
+        v-model="password" 
+        type="password" 
+        placeholder="Password" 
+        required 
+        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+      />
+      
+      <button 
+        type="submit" 
+        :disabled="loading"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition-colors disabled:bg-blue-300 disabled:cursor-not-allowed"
+      >
         {{ loading ? 'Registering...' : 'Register' }}
       </button>
-      <p v-if="error" class="error">{{ error }}</p>
+      
+      <p v-if="error" class="text-red-500 text-sm mt-2 text-center font-medium">
+        {{ error }}
+      </p>
     </form>
-    <p class="link">
-      Already have an account? <router-link to="/login">Login</router-link>
+    
+    <p class="mt-6 text-center text-sm text-gray-600">
+      Already have an account? 
+      <router-link to="/login" class="text-blue-600 hover:underline font-medium">
+        Login
+      </router-link>
     </p>
   </div>
 </template>
@@ -20,7 +46,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '../api';
 
-const username = ref('');
+const email = ref('');
 const password = ref('');
 const loading = ref(false);
 const error = ref('');
@@ -31,10 +57,9 @@ const handleRegister = async () => {
     error.value = '';
     try {
         const res = await api.post('/auth/register', {
-            username: username.value,
+            email: email.value,
             password: password.value
         });
-        // Auto login on register
         localStorage.setItem('token', res.data.token);
         router.push('/');
     } catch (err) {
@@ -44,20 +69,3 @@ const handleRegister = async () => {
     }
 };
 </script>
-
-<style scoped>
-.error {
-    color: var(--danger);
-    margin-top: 1rem;
-    text-align: center;
-}
-.link {
-    margin-top: 1rem;
-    text-align: center;
-    font-size: 0.9rem;
-}
-.link a {
-    color: var(--primary);
-    text-decoration: none;
-}
-</style>

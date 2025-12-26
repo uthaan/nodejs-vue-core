@@ -2,20 +2,8 @@ const express = require('express');
 const router = express.Router();
 const MemoryScore = require('../models/MemoryScore');
 const User = require('../models/User');
-const jwt = require('jsonwebtoken');
+const verifyToken = require('../middleware/verify');
 
-// Middleware to verify token
-const verifyToken = (req, res, next) => {
-    const token = req.headers['authorization'];
-    if (!token) return res.status(403).json({ error: 'No token provided' });
-
-    jwt.verify(token.split(' ')[1], process.env.JWT_SECRET, (err, decoded) => {
-        if (err) return res.status(500).json({ error: 'Failed to authenticate token' });
-        req.userId = decoded.id;
-        req.userEmail = decoded.username; // Fallback if email not in token, but we should fetch user
-        next();
-    });
-};
 
 // Post Score
 router.post('/score', verifyToken, async (req, res) => {
@@ -28,7 +16,7 @@ router.post('/score', verifyToken, async (req, res) => {
 
         const score = await MemoryScore.create({
             userId: req.userId,
-            email: user.email || user.username, // Fallback to username if email is missing (legacy users)
+            email: user.email,
             timeInSeconds,
             tileCount,
             completedAt: new Date()
@@ -53,7 +41,7 @@ router.get('/leaderboard', async (req, res) => {
                 ['completedAt', 'DESC']
             ],
             limit: 10,
-            include: [{ model: User, attributes: ['username'] }]
+            include: [{ model: User, attributes: ['email'] }]
         });
 
         res.json(scores);

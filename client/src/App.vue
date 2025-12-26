@@ -1,54 +1,33 @@
 <template>
-  <div class="app-layout">
-    <header class="app-header">
-      <div class="header-content container">
-        <div class="brand">Todo App</div>
-        <button @click="toggleTheme" class="theme-btn">
-          {{ theme === 'light' ? '🌙 Dark' : '☀️ Light' }}
-        </button>
-      </div>
+  <div class="dark:bg-gray-800 ">
+    <header>
+      <TopMenu />
     </header>
+    
     <main class="container main-content">
-      <router-view></router-view>
+      <router-view v-slot="{ Component, route }">
+        <transition name="fade" mode="out-in">
+          <component :is="Component" :key="route.path" />
+        </transition>
+      </router-view>
     </main>
   </div>
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import { useTheme } from './composables/useTheme';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth'; 
+import TopMenu from './components/TopMenu.vue';
+
+const authStore = useAuthStore();
+const router = useRouter();
 
 const { theme, toggleTheme } = useTheme();
+
+const handleLogout = () => {
+  useAuthStore().logout();
+  router.push('/login'); // Redirect to login after logout
+};
 </script>
-
-<style scoped>
-.app-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 1rem 0;
-  margin-bottom: 2rem;
-}
-
-.header-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.brand {
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: var(--primary);
-}
-
-.theme-btn {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border);
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
-}
-
-.theme-btn:hover {
-  background: var(--bg);
-}
-</style>
